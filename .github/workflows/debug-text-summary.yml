@@ -7,29 +7,34 @@ on:
       - 1.x-1.x-temporary-workflow
 
 jobs:
-  test-summary:
+  debug-summary:
+    name: Debug TextSummaryTestCase
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['7.1', '7.4', '8.5']
+        database-version: ['mariadb-10.11']
+
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v6
 
-      - name: Setup PHP 7.1
-        uses: shivammathur/setup-php@v2
+      - name: Set up webserver
+        uses: ./.github/actions/set-up-webserver
         with:
-          php-version: '7.1'
-          extensions: xml, gd, mbstring, curl, pdo_mysql
+          php-version: ${{ matrix.php-version }}
+          database-version: ${{ matrix.database-version }}
 
-      - name: Check PHP and libxml versions
+      - name: Check libxml version
+        run: php -i | grep -i "libxml"
+
+      - name: Install Backdrop
         run: |
-          php -v
-          php -i | grep -i "libxml"
+          cp ./.github/misc/settings.local.php .
+          core/scripts/install.sh --db-url=mysql://root:root@127.0.0.1/backdrop
 
       - name: Run TextSummaryTestCase
         run: |
-          php7.1 ./core/scripts/run-tests.sh \
-            --php /usr/bin/php7.1 \
-            --force \
-            --cache \
-            --verbose \
-            --color \
-            --directory=core \
-            --class TextSummaryTestCase
+          core/scripts/run-tests.sh --force --cache --verbose --color --directory=core --class TextSummaryTestCase 2>&1
