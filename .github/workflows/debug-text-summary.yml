@@ -21,6 +21,9 @@ jobs:
       - name: Run TextSummaryTestCase
         run: |
           php ./core/scripts/run-tests.sh \
-            --php /usr/bin/php \
-            --url http://localhost \
+            --force \
+            --cache \
+            --verbose \
+            --color \
+            --directory=core \
             --class TextSummaryTestCase
