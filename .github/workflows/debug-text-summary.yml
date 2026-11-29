@@ -15,13 +15,12 @@ jobs:
       - name: Install PHP and extensions
         run: |
           sudo apt-get update
-          sudo apt-get install -y php-cli php-xml php-gd php-mbstring php-sqlite3 php-curl
+          sudo apt-get install -y php-cli php-xml php-gd php-mbstring php-curl
           php -i | grep -i "libxml"
 
       - name: Run TextSummaryTestCase
         run: |
           php ./core/scripts/run-tests.sh \
             --php /usr/bin/php \
-            --sqlite /tmp/backdrop-test.sqlite \
-            --dburl sqlite://localhost//tmp/backdrop-test.sqlite \
+            --url http://localhost \
             --class TextSummaryTestCase
