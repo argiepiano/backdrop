@@ -1,0 +1,27 @@
+name: Debug TextSummaryTestCase
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 1.x-1.x-temporary-workflow
+
+jobs:
+  test-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PHP and extensions
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-xml php-gd php-mbstring php-sqlite3 php-curl
+          php -i | grep -i "libxml"
+
+      - name: Run TextSummaryTestCase
+        run: |
+          php ./core/scripts/run-tests.sh \
+            --php /usr/bin/php \
+            --sqlite /tmp/backdrop-test.sqlite \
+            --dburl sqlite://localhost//tmp/backdrop-test.sqlite \
+            --class TextSummaryTestCase
