@@ -439,8 +439,14 @@ function user_validate_picture(&$form, &$form_state) {
 
 /**
  * Generate a random alphanumeric password.
+ *
+ * @param int $length
+ *   Desired string length.
+ *
+ * @return string
+ *   Alphanumeric string of requested length.
  */
-function user_password($length = 10) {
+function user_password($length = 20) {
   // This variable contains the list of allowable characters for the
   // password. Note that the number 0 and the letter 'O' have been
   // removed to avoid confusion between the two. The same is true
@@ -1042,11 +1048,17 @@ function user_account_form(&$form, &$form_state) {
     $form['#validate'][] = 'user_validate_picture';
   }
 
+  $config = config('system.date');
+  $show_timezone = FALSE;
+  if ($config->get('user_configurable_timezones')) {
+    $show_timezone = !$register || $config->get('user_default_timezone') == BACKDROP_USER_TIMEZONE_SELECT;
+  }
+  $show_languages = module_exists('locale') && language_multilingual() && (!$register || $admin_users);
   $form['region_language'] = array(
     '#type' => 'fieldset',
     '#title' => t('Region and language'),
     '#weight' => 6,
-    '#access' => (!$register && config_get('system.date', 'user_configurable_timezones')) || (module_exists('locale') && language_multilingual()),
+    '#access' => $show_timezone || $show_languages,
     '#group' => 'additional_settings',
   );
   // See system_user_timezone() and locale_language_selector_form() for the form
